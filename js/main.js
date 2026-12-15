@@ -19,8 +19,8 @@ let data;
 let sim;
 let view;
 let running = false;
-let fast = false;
-let holdFire = false; // 이동만(사격 안 함)
+let speedMul = 1; // 1~5배속
+const holdFire = false; // 이동만(사격 안 함): 화면 버튼은 뺐다(엔진은 지원)
 let acc = 0;
 let ended = false;
 let pending = null; // 후진 선택을 기다리는 이동 명령
@@ -82,8 +82,8 @@ function showResult() {
 
 function syncButtons() {
   $('bRun').textContent = running ? '⏸ ' + t('pause') : '▶ ' + t('run');
-  $('bSpeed').classList.toggle('on', fast);
-  $('bHold').classList.toggle('on', holdFire);
+  $('bSpeed').textContent = 'x' + speedMul;
+  $('bSpeed').classList.toggle('on', speedMul > 1);
   $('hint').textContent = running ? t('hintRunning') : t('hintPaused');
 }
 
@@ -144,27 +144,26 @@ $('cards').addEventListener('pointermove', (e) => {
 });
 function endCardDrag() {
   if (!cardDrag) return;
-  if (!cardDrag.moved && cardDrag.wasOnly) { view.sel.clear(); buildCards(); }
+  if (!cardDrag.moved) {
+    const id = cardDrag.start;
+    if (lastTap.id === id && performance.now() - lastTap.t < 400) { // 더블 탭 = 명령 취소
+      issue(sim, [id], { type: 'stop' });
+      view.sel = new Set([id]);
+      lastTap = { id: null, t: 0 };
+      toast(t('stopped'));
+    } else {
+      lastTap = { id, t: performance.now() };
+      if (cardDrag.wasOnly) view.sel.clear();
+    }
+    buildCards();
+  }
   cardDrag = null;
 }
 $('cards').addEventListener('pointerup', endCardDrag);
 $('cards').addEventListener('pointercancel', endCardDrag);
 
 $('bRun').onclick = () => setRunning(!running);
-$('bSpeed').onclick = () => { fast = !fast; syncButtons(); };
-$('bSquad').onclick = () => {
-  cancelPending();
-  const alive = sim.tanks.filter((x) => x.team === 'player' && x.alive).map((x) => x.id);
-  if (alive.every((id) => view.sel.has(id))) view.sel.clear();
-  else view.sel = new Set(alive);
-  buildCards();
-};
-$('bHold').onclick = () => { holdFire = !holdFire; syncButtons(); toast(holdFire ? t('holdOn') : t('holdOff')); };
-$('bStop').onclick = () => {
-  if (!view.sel.size) return toast(t('pickFirst'));
-  issue(sim, [...view.sel], { type: 'stop' });
-  buildCards();
-};
+$('bSpeed').onclick = () => { speedMul = speedMul >= 5 ? 1 : speedMul + 1; syncButtons(); };
 
 // ---- 이동 명령 확정(후진 선택창) ----
 function visibleEnemyCount() { return sim.visible.player.size; }
@@ -172,7 +171,6 @@ function cancelPending() { pending = null; $('pop').hidden = true; }
 function commitMove(cmd, reverse) {
   const ids = [...view.sel];
   if (!issue(sim, ids, { type: 'move', ...cmd, reverse, holdFire })) toast(t('cantGo'));
-  if (holdFire) { holdFire = false; syncButtons(); }
   buildCards();
 }
 function askMove(cmd, sx, sy) {
@@ -270,13 +268,22 @@ canvas.addEventListener('pointerup', endPtr);
 canvas.addEventListener('pointercancel', endPtr);
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); view.cam.zoom *= e.deltaY < 0 ? 1.1 : 0.9; clampCam(view); }, { passive: false });
 
+let lastTap = { id: null, t: 0 };
 function onTap(sx, sy) {
   if (ended) return;
   if (running) { setRunning(false); return; }
   const hit = pickTank(view, sx, sy);
   if (hit && hit.team === 'player') {
-    if (view.sel.size === 1 && view.sel.has(hit.id)) view.sel.clear();
-    else view.sel = new Set([hit.id]);
+    if (lastTap.id === hit.id && performance.now() - lastTap.t < 400) { // 더블 탭 = 그 전차의 명령 취소
+      issue(sim, [hit.id], { type: 'stop' });
+      view.sel = new Set([hit.id]);
+      lastTap = { id: null, t: 0 };
+      toast(t('stopped'));
+    } else {
+      lastTap = { id: hit.id, t: performance.now() };
+      if (view.sel.size === 1 && view.sel.has(hit.id)) view.sel.clear();
+      else view.sel = new Set([hit.id]);
+    }
     buildCards();
     return;
   }
@@ -299,7 +306,7 @@ function frame(now) {
   last = now;
   if (sim && view) {
     if (running && !ended) {
-      acc += rdt * (fast ? 2 : 1);
+      acc += rdt * speedMul;
       const dt = sim.rules.dt;
       let n = 0;
       while (acc >= dt && n++ < 8) {
