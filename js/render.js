@@ -106,7 +106,7 @@ export function makeView(sim, terrain) {
     fogT: -1,
     effects: [], floaters: [],
     cam: { x: sim.mission.start ? sim.mission.start.x : sim.grid.w / 2, y: sim.mission.start ? sim.mission.start.y : sim.grid.h / 2, zoom: (sim.mission.start && sim.mission.start.zoom) || 1.4 },
-    sel: new Set(),
+    sel: new Set(), stroke: null,
     W: 390, H: 700, dpr: 1,
   };
 }
@@ -270,7 +270,7 @@ export function draw(v, ctx, realDt) {
     const p = sc(t.x, t.y);
     if (t.path.length) {
       const pts = [p, ...t.path.map((w) => sc(w.x, w.y))];
-      ctx.strokeStyle = t.autoPath ? 'rgba(255,190,80,0.8)' : t.order.reverse ? 'rgba(200,140,255,0.9)' : 'rgba(110,200,255,0.9)';
+      ctx.strokeStyle = t.autoPath ? 'rgba(255,190,80,0.8)' : t.order.reverse ? 'rgba(200,140,255,0.9)' : t.order.holdFire ? 'rgba(170,182,196,0.9)' : 'rgba(110,200,255,0.9)';
       ctx.lineWidth = v.sel.has(t.id) ? 3 : 2;
       ctx.setLineDash([8, 6]);
       dashLine(ctx, pts);
@@ -294,6 +294,17 @@ export function draw(v, ctx, realDt) {
         ctx.beginPath(); ctx.arc(q.x, q.y, s * 0.6, 0, 7); ctx.stroke();
       }
     }
+  }
+  // 지금 그리는 선
+  if (v.stroke && v.stroke.length > 1) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    v.stroke.forEach((q, i) => { const a = sc(q.x, q.y); if (i) ctx.lineTo(a.x, a.y); else ctx.moveTo(a.x, a.y); });
+    ctx.stroke();
+    ctx.lineCap = 'butt';
   }
   // 전차: 잔해 -> 적 -> 아군
   const order = [...sim.tanks].sort((a, b) => (a.alive === b.alive ? (a.team === 'enemy' ? -1 : 1) : a.alive ? 1 : -1));

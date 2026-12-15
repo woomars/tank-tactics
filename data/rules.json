@@ -7,7 +7,6 @@
     "forestRevealDist": 5
   },
   "revealAfterShot": 2.5,
-  "freeFireWhenIdle": true,
   "aimToleranceDeg": 3,
   "turnInPlaceDeg": 35,
   "climbCost": 1.5,
@@ -73,5 +72,14 @@
       "blocks": true,
       "blockHeight": 0.7
     }
+  },
+  "autoFire": true,
+  "avoid": {
+    "angleDeg": [
+      35,
+      70,
+      100
+    ],
+    "stuckSwapSec": 1.5
   }
 }

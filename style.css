@@ -10,8 +10,8 @@ html,body{margin:0;height:100%;background:#121a22;color:#eaf0f6;font-family:syst
 #hint{position:fixed;left:0;right:0;top:calc(var(--safe-t) + 56px);text-align:center;font-size:12.5px;color:#cfd8e2;text-shadow:0 1px 3px #000;pointer-events:none}
 #toast{position:fixed;left:50%;top:calc(var(--safe-t) + 84px);transform:translateX(-50%);background:#000c;border-radius:8px;padding:6px 12px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
-#cards{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 8px calc(8px + var(--safe-b));background:linear-gradient(#121a2200,#121a22f0 35%);overflow-x:auto}
-.card{flex:1 0 82px;border:1.5px solid #3a4a5a;border-radius:10px;background:#1b2733ee;padding:6px 7px;font-size:11.5px;line-height:1.3}
+#cards{touch-action:none;position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 8px calc(8px + var(--safe-b));background:linear-gradient(#121a2200,#121a22f0 35%);overflow-x:auto}
+.card{touch-action:none;flex:1 0 82px;border:1.5px solid #3a4a5a;border-radius:10px;background:#1b2733ee;padding:6px 7px;font-size:11.5px;line-height:1.3}
 .card.sel{border-color:#fff;background:#2a3b4d}
 .card.dead{opacity:.4}
 .card b{font-size:13px}
@@ -20,6 +20,10 @@ html,body{margin:0;height:100%;background:#121a22;color:#eaf0f6;font-family:syst
 .bar i{display:block;height:100%;background:#6fd36a}
 .bar.rl i{background:#ffd24a}
 .card .o{color:#9fb3c8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pop{position:fixed;z-index:4;display:flex;gap:6px;background:#0b121aee;border:1px solid #5b7389;border-radius:12px;padding:6px;transform:translate(-50%,-120%)}
+#pop[hidden]{display:none}
+#pop button{height:44px;min-width:92px;border:0;border-radius:9px;background:#2d4a66;color:#fff;font-size:14px;font-weight:700}
+#pop #pRev{background:#6c4aa8}
 #overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:24px;z-index:5}
 #overlay[hidden]{display:none}
 #overlay .box{background:#1b2733;border:1px solid #4a5f74;border-radius:14px;padding:20px 18px;max-width:360px;width:100%}

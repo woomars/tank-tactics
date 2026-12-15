@@ -1,7 +1,7 @@
 import { loadData } from './data.js';
 import { createSim, step } from './sim.js';
 import { issue, orderText } from './orders.js';
-import { makeTerrain, makeView, draw, consumeEvents, pickTank, toWorld, scaleOf, clampCam } from './render.js';
+import { makeTerrain, makeView, draw, consumeEvents, pickTank, toWorld, toScreen, scaleOf, clampCam } from './render.js';
 import { t } from './text.js';
 
 const $ = (id) => document.getElementById(id);
@@ -20,9 +20,10 @@ let sim;
 let view;
 let running = false;
 let fast = false;
-let reverseOnce = false;
+let holdFire = false; // 이동만(사격 안 함)
 let acc = 0;
 let ended = false;
+let pending = null; // 후진 선택을 기다리는 이동 명령
 
 function newGame() {
   const mission = data.missions.missions[0];
@@ -30,14 +31,15 @@ function newGame() {
   let pi = 1;
   let ei = 0;
   for (const tk of sim.tanks) tk.label = tk.team === 'player' ? String(pi++) : String.fromCharCode(65 + ei++);
-  const terrain = makeTerrain(sim.grid);
-  view = makeView(sim, terrain);
+  view = makeView(sim, makeTerrain(sim.grid));
   resize();
   running = false;
   ended = false;
   acc = 0;
-  reverseOnce = false;
+  pending = null;
+  $('pop').hidden = true;
   syncButtons();
+  cardSig = '';
   buildCards();
   showHelp();
 }
@@ -57,7 +59,7 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => el.classList.remove('show'), 1500);
+  toast.t = setTimeout(() => el.classList.remove('show'), 1600);
 }
 
 function showHelp() {
@@ -72,25 +74,27 @@ function showResult() {
   const o = $('overlay');
   o.hidden = false;
   const st = sim.stats;
-  const acc2 = st.shots ? Math.round((st.hits / st.shots) * 100) : 0;
+  const pct = st.shots ? Math.round((st.hits / st.shots) * 100) : 0;
   o.innerHTML = '<div class="box"><h2>' + (sim.result === 'win' ? t('win') : t('lose')) + '</h2><p>걸린 시간 ' + sim.time.toFixed(0) +
-    '초<br>격파 ' + st.killed + ' · 잃은 전차 ' + st.lost + '<br>발사 ' + st.shots + ' · 유효 타격 ' + st.hits + ' (' + acc2 + '%)</p><button id="oR">' + t('retry') + '</button></div>';
+    '초<br>격파 ' + st.killed + ' · 잃은 전차 ' + st.lost + '<br>발사 ' + st.shots + ' · 유효 타격 ' + st.hits + ' (' + pct + '%)</p><button id="oR">' + t('retry') + '</button></div>';
   $('oR').onclick = () => newGame();
 }
 
 function syncButtons() {
   $('bRun').textContent = running ? '⏸ ' + t('pause') : '▶ ' + t('run');
   $('bSpeed').classList.toggle('on', fast);
-  $('bRev').classList.toggle('on', reverseOnce);
+  $('bHold').classList.toggle('on', holdFire);
   $('hint').textContent = running ? t('hintRunning') : t('hintPaused');
 }
 
 function setRunning(r) {
   if (ended) return;
+  cancelPending();
   running = r;
   syncButtons();
 }
 
+// ---- 하단 카드: 누르면 한 대, 옆으로 그으면 그은 만큼 ----
 let cardSig = '';
 function buildCards() {
   const mine = sim.tanks.filter((x) => x.team === 'player');
@@ -103,46 +107,98 @@ function buildCards() {
       '</b><div class="bar"><i style="width:' + Math.round((x.hp / x.spec.hp) * 100) + '%"></i></div><div class="bar rl"><i style="width:' + Math.round(rl * 100) + '%"></i></div><div class="o">' + orderText(sim, x) + '</div></div>';
   }).join('');
 }
-$('cards').addEventListener('click', (e) => {
-  const el = e.target.closest('.card');
-  if (!el) return;
+const cardIds = () => sim.tanks.filter((x) => x.team === 'player').map((x) => x.id);
+const cardIdAt = (x, y) => {
+  const el = document.elementFromPoint(x, y);
+  const c = el && el.closest && el.closest('.card');
+  return c ? c.dataset.id : null;
+};
+let cardDrag = null;
+$('cards').addEventListener('pointerdown', (e) => {
+  const id = cardIdAt(e.clientX, e.clientY);
+  if (!id) return;
   if (running) { setRunning(false); return; }
-  selectOnly(el.dataset.id);
-});
-
-function selectOnly(id) {
-  const tk = sim.tanks.find((x) => x.id === id);
-  if (!tk || !tk.alive) return;
-  if (view.sel.size === 1 && view.sel.has(id)) view.sel.clear();
-  else { view.sel.clear(); view.sel.add(id); }
+  cancelPending();
+  $('cards').setPointerCapture(e.pointerId);
+  const wasOnly = view.sel.size === 1 && view.sel.has(id);
+  cardDrag = { start: id, wasOnly, moved: false, x: e.clientX };
+  const tk = sim.tanks.find((q) => q.id === id);
+  view.sel = new Set(tk && tk.alive ? [id] : []);
   buildCards();
+});
+$('cards').addEventListener('pointermove', (e) => {
+  if (!cardDrag) return;
+  if (Math.abs(e.clientX - cardDrag.x) > 8) cardDrag.moved = true;
+  const id = cardIdAt(e.clientX, e.clientY);
+  if (!id) return;
+  const ids = cardIds();
+  const a = ids.indexOf(cardDrag.start);
+  const b = ids.indexOf(id);
+  const sel = new Set();
+  for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
+    const tk = sim.tanks.find((q) => q.id === ids[i]);
+    if (tk && tk.alive) sel.add(ids[i]);
+  }
+  view.sel = sel;
+  buildCards();
+});
+function endCardDrag() {
+  if (!cardDrag) return;
+  if (!cardDrag.moved && cardDrag.wasOnly) { view.sel.clear(); buildCards(); }
+  cardDrag = null;
 }
+$('cards').addEventListener('pointerup', endCardDrag);
+$('cards').addEventListener('pointercancel', endCardDrag);
 
 $('bRun').onclick = () => setRunning(!running);
 $('bSpeed').onclick = () => { fast = !fast; syncButtons(); };
 $('bSquad').onclick = () => {
+  cancelPending();
   const alive = sim.tanks.filter((x) => x.team === 'player' && x.alive).map((x) => x.id);
   if (alive.every((id) => view.sel.has(id))) view.sel.clear();
   else view.sel = new Set(alive);
   buildCards();
 };
-$('bRev').onclick = () => { reverseOnce = !reverseOnce; syncButtons(); };
+$('bHold').onclick = () => { holdFire = !holdFire; syncButtons(); toast(holdFire ? t('holdOn') : t('holdOff')); };
 $('bStop').onclick = () => {
   if (!view.sel.size) return toast(t('pickFirst'));
   issue(sim, [...view.sel], { type: 'stop' });
   buildCards();
 };
 
+// ---- 이동 명령 확정(후진 선택창) ----
+function visibleEnemyCount() { return sim.visible.player.size; }
+function cancelPending() { pending = null; $('pop').hidden = true; }
+function commitMove(cmd, reverse) {
+  const ids = [...view.sel];
+  if (!issue(sim, ids, { type: 'move', ...cmd, reverse, holdFire })) toast(t('cantGo'));
+  if (holdFire) { holdFire = false; syncButtons(); }
+  buildCards();
+}
+function askMove(cmd, sx, sy) {
+  if (!visibleEnemyCount()) return commitMove(cmd, false);
+  pending = cmd;
+  const pop = $('pop');
+  pop.hidden = false;
+  pop.style.left = Math.min(window.innerWidth - 110, Math.max(110, sx)) + 'px';
+  pop.style.top = Math.max(70, sy) + 'px';
+}
+$('pFwd').onclick = () => { const c = pending; cancelPending(); if (c) commitMove(c, false); };
+$('pRev').onclick = () => { const c = pending; cancelPending(); if (c) commitMove(c, true); };
+
 // ---- 지도 입력 ----
 const ptrs = new Map();
 let gesture = null;
 canvas.addEventListener('pointerdown', (e) => {
+  if (pending) { cancelPending(); return; }
   canvas.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
-  if (ptrs.size === 1) gesture = { moved: false, pinch: false };
-  else if (ptrs.size === 2) {
+  if (ptrs.size === 1) {
+    gesture = { moved: false, pinch: false, draw: !running && view.sel.size > 0 && !ended, pts: [] };
+  } else if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
-    gesture = { moved: true, pinch: true, d0: Math.hypot(a.x - b.x, a.y - b.y), z0: view.cam.zoom };
+    view.stroke = null;
+    gesture = { moved: true, pinch: true, d0: Math.hypot(a.x - b.x, a.y - b.y), z0: view.cam.zoom, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
   }
 });
 canvas.addEventListener('pointermove', (e) => {
@@ -155,23 +211,59 @@ canvas.addEventListener('pointermove', (e) => {
   if (gesture.pinch && ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()];
     view.cam.zoom = gesture.z0 * (Math.hypot(a.x - b.x, a.y - b.y) / gesture.d0);
+    const ncx = (a.x + b.x) / 2;
+    const ncy = (a.y + b.y) / 2;
+    const s = scaleOf(view);
+    view.cam.x -= (ncx - gesture.cx) / s;
+    view.cam.y -= (ncy - gesture.cy) / s;
+    gesture.cx = ncx;
+    gesture.cy = ncy;
     clampCam(view);
     return;
   }
   if (!gesture.moved && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 9) return;
+  if (gesture.draw) {
+    if (!gesture.moved) {
+      gesture.moved = true;
+      const w0 = toWorld(view, p.sx, p.sy);
+      gesture.pts = [w0];
+    }
+    const w = toWorld(view, e.clientX, e.clientY);
+    const last = gesture.pts[gesture.pts.length - 1];
+    if (Math.hypot(w.x - last.x, w.y - last.y) > 0.3) gesture.pts.push(w);
+    view.stroke = gesture.pts;
+    return;
+  }
   gesture.moved = true;
   const s = scaleOf(view);
   view.cam.x -= dx / s;
   view.cam.y -= dy / s;
   clampCam(view);
 });
+/** 그린 선을 2칸 간격으로 줄이고 끝점은 반드시 남긴다 */
+function simplify(pts) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const l = out[out.length - 1];
+    if (Math.hypot(pts[i].x - l.x, pts[i].y - l.y) >= 2) out.push(pts[i]);
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
 function endPtr(e) {
   const p = ptrs.get(e.pointerId);
   ptrs.delete(e.pointerId);
   if (!p || !gesture) return;
   if (ptrs.size === 0) {
-    if (!gesture.moved && e.type === 'pointerup') onTap(e.clientX, e.clientY);
+    const g = gesture;
     gesture = null;
+    view.stroke = null;
+    if (e.type !== 'pointerup') return;
+    if (g.draw && g.moved && g.pts.length > 1) {
+      const pts = simplify(g.pts);
+      const end = toScreen(view, pts[pts.length - 1].x, pts[pts.length - 1].y);
+      if (pts.length > 1) askMove({ points: pts }, end.x, end.y);
+    } else if (!g.moved) onTap(e.clientX, e.clientY);
   }
 }
 canvas.addEventListener('pointerup', endPtr);
@@ -182,18 +274,22 @@ function onTap(sx, sy) {
   if (ended) return;
   if (running) { setRunning(false); return; }
   const hit = pickTank(view, sx, sy);
-  if (hit && hit.team === 'player') return selectOnly(hit.id);
+  if (hit && hit.team === 'player') {
+    if (view.sel.size === 1 && view.sel.has(hit.id)) view.sel.clear();
+    else view.sel = new Set([hit.id]);
+    buildCards();
+    return;
+  }
   if (!view.sel.size) return toast(t('pickFirst'));
   const ids = [...view.sel];
   if (hit && hit.team === 'enemy') {
     if (!sim.visible.player.has(hit.id) && !sim.known.player[hit.id]) return toast(t('unknownEnemy'));
-    issue(sim, ids, { type: 'attack', target: hit.id });
+    issue(sim, ids, { type: 'attack', target: hit.id }); // 공격 목표를 이 적으로 바꾼다
+    buildCards();
   } else {
     const w = toWorld(view, sx, sy);
-    if (!issue(sim, ids, { type: 'move', x: w.x, y: w.y, reverse: reverseOnce })) return toast(t('cantGo'));
-    if (reverseOnce) { reverseOnce = false; syncButtons(); }
+    askMove({ x: w.x, y: w.y }, sx, sy);
   }
-  buildCards();
 }
 
 // ---- 루프 ----

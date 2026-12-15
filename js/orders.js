@@ -26,6 +26,7 @@ export function setMove(sim, t, x, y, reverse = false) {
 export function clearMove(t) {
   t.order.moveTo = null;
   t.order.reverse = false;
+  t.order.holdFire = false;
   t.path = [];
   t.autoPath = false;
 }
@@ -55,29 +56,71 @@ export function issue(sim, ids, cmd) {
   }
   if (cmd.type === 'move') {
     const n = tanks.length;
-    let list = tanks.map((t) => ({ t, dx: 0, dy: 0 }));
-    if (n > 1) {
-      const cx = tanks.reduce((s, t) => s + t.x, 0) / n;
-      const cy = tanks.reduce((s, t) => s + t.y, 0) / n;
-      let vx = cmd.x - cx;
-      let vy = cmd.y - cy;
-      const len = Math.hypot(vx, vy) || 1;
-      vx /= len;
-      vy /= len;
-      const px = -vy;
-      const py = vx;
-      const spacing = 1.8;
-      const sorted = tanks.slice().sort((a, b) => a.x * px + a.y * py - (b.x * px + b.y * py));
-      list = sorted.map((t, i) => ({ t, dx: px * (i - (n - 1) / 2) * spacing, dy: py * (i - (n - 1) / 2) * spacing }));
+    const hold = !!cmd.holdFire;
+    const strokePts = cmd.points && cmd.points.length > 1 ? cmd.points : null;
+    const dest = strokePts ? strokePts[strokePts.length - 1] : { x: cmd.x, y: cmd.y };
+    const cx = tanks.reduce((s, t) => s + t.x, 0) / n;
+    const cy = tanks.reduce((s, t) => s + t.y, 0) / n;
+    // 끝점에서 옆으로 벌려 서는 방향: 마지막 구간(또는 부대 -> 목표) 방향의 수직
+    let vx;
+    let vy;
+    if (strokePts) {
+      const q = strokePts[Math.max(0, strokePts.length - 2)];
+      vx = dest.x - q.x;
+      vy = dest.y - q.y;
+    } else {
+      vx = dest.x - cx;
+      vy = dest.y - cy;
     }
+    const len = Math.hypot(vx, vy) || 1;
+    vx /= len;
+    vy /= len;
+    const px = -vy;
+    const py = vx;
+    const spacing = 1.8;
+    const sorted = n > 1 ? tanks.slice().sort((a, b) => a.x * px + a.y * py - (b.x * px + b.y * py)) : tanks;
     let ok = false;
-    for (const { t, dx, dy } of list) {
+    sorted.forEach((t, i) => {
+      const k = n > 1 ? (i - (n - 1) / 2) * spacing : 0;
+      const off = { x: px * k, y: py * k };
       t.order.attack = null;
-      if (setMove(sim, t, cmd.x + dx, cmd.y + dy, cmd.reverse)) ok = true;
-    }
+      if (strokePts) {
+        const r = buildStrokePath(sim, t, strokePts, off);
+        if (r) {
+          t.order.moveTo = r.dest;
+          t.order.reverse = !!cmd.reverse;
+          t.order.holdFire = hold;
+          t.path = r.path;
+          t.autoPath = false;
+          ok = true;
+        }
+      } else if (setMove(sim, t, dest.x + off.x, dest.y + off.y, cmd.reverse)) {
+        t.order.holdFire = hold;
+        ok = true;
+      }
+    });
     return ok;
   }
   return false;
+}
+
+/** 그린 선(점 목록)을 따라가는 경로. 점 사이는 길찾기로 이어 장애물을 우회한다. */
+export function buildStrokePath(sim, t, pts, off) {
+  const g = sim.grid;
+  const route = pts.slice(0, -1);
+  const last = pts[pts.length - 1];
+  route.push({ x: last.x + off.x, y: last.y + off.y });
+  let cur = { x: t.x, y: t.y };
+  const out = [];
+  for (const p of route) {
+    const c = nearestPassable(g, p.x, p.y);
+    if (!c) continue;
+    const seg = findPath(g, sim.rules, cur.x, cur.y, { x: c.x, y: c.y });
+    if (!seg) return null;
+    out.push(...seg);
+    cur = c;
+  }
+  return out.length ? { path: out, dest: cur } : null;
 }
 
 export function orderText(sim, t) {
@@ -85,6 +128,8 @@ export function orderText(sim, t) {
   const o = t.order;
   const e = o.attack != null ? byId(sim, o.attack) : null;
   if (e && o.moveTo) return (o.reverse ? '후진' : '이동') + ' + 공격';
+  if (o.moveTo && o.holdFire) return '이동(사격 안 함)';
+  if (o.moveTo) return (o.reverse ? '후진' : '이동') + ' + 자동';
   if (e) return t.autoPath ? '접근 후 공격' : '공격';
   if (o.moveTo) return o.reverse ? '후진' : '이동';
   return '대기';

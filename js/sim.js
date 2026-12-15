@@ -33,8 +33,8 @@ export function createSim(data, mission) {
       id: u.id, team: u.team, type: spec.id, spec,
       x: u.x, y: u.y, hull: h, tur: h,
       hp: spec.hp, reload: 0, alive: true, revealT: 0, speedNow: 0,
-      order: { moveTo: null, reverse: false, attack: null },
-      path: [], autoPath: false, replanT: 0, target: null,
+      order: { moveTo: null, reverse: false, attack: null, holdFire: false },
+      path: [], autoPath: false, replanT: 0, target: null, avoidSide: 1, stuckT: 0,
       role: u.role || 'defend', post: { x: u.x, y: u.y }, spawn: { x: u.x, y: u.y },
       patrol: u.patrol || null, patrolIdx: 0,
     });
@@ -124,6 +124,10 @@ function moveTank(sim, t, dt) {
   const { grid, rules } = sim;
   const spec = t.spec;
   t.speedNow = 0;
+  // 앞길의 경유점 정리: 다른 전차가 차지한 점, 이미 지나친 점은 건너뛴다. 목적지가 점유됐으면 가까이 가서 도착 처리
+  const occupied = (pt, pad) => sim.tanks.some((o) => o !== t && o.alive && Math.hypot(o.x - pt.x, o.y - pt.y) < rules.tankRadius * 2 + pad);
+  while (t.path.length > 1 && (occupied(t.path[0], 0.2) || Math.hypot(t.x - t.path[1].x, t.y - t.path[1].y) < Math.hypot(t.path[0].x - t.path[1].x, t.path[0].y - t.path[1].y) - 0.01)) t.path.shift();
+  if (t.path.length === 1 && occupied(t.path[0], 0) && Math.hypot(t.x - t.path[0].x, t.y - t.path[0].y) < rules.tankRadius * 2 + 0.7) t.path.shift();
   if (!t.path.length) return;
   const wp = t.path[0];
   const dx = wp.x - t.x;
@@ -147,13 +151,61 @@ function moveTank(sim, t, dt) {
   const base = reverse ? spec.move.reverseSpeed : spec.move.speed;
   const speed = base * mult * Math.max(0.3, Math.cos(diff));
   const step = Math.min(speed * dt, d);
-  const nx = t.x + (dx / d) * step;
-  const ny = t.y + (dy / d) * step;
-  for (const o of sim.tanks) {
-    if (o === t || !o.alive) continue;
-    const dn = Math.hypot(o.x - nx, o.y - ny);
-    if (dn < rules.tankRadius * 2 && dn < Math.hypot(o.x - t.x, o.y - t.y)) return; // 앞이 막혔다: 기다림
+  const baseAng = Math.atan2(dy, dx);
+  const side = t.avoidSide || 1;
+  const tries = [0];
+  for (const a of rules.avoid.angleDeg) tries.push(side * deg(a), -side * deg(a));
+  let nx = t.x;
+  let ny = t.y;
+  let moved = false;
+  const R2 = rules.tankRadius * 2;
+  const look = Math.min(d, 1.5);
+  const stepFree = (cx, cy) => {
+    const c2 = cellAt(grid, cx, cy);
+    if (!c2 || c2.blocks) return false;
+    for (const o of sim.tanks) {
+      if (o === t || !o.alive) continue;
+      const dn = Math.hypot(o.x - cx, o.y - cy);
+      if (dn < R2 && dn < Math.hypot(o.x - t.x, o.y - t.y)) return false;
+    }
+    return true;
+  };
+  // 앞쪽 탐색점이 비어 있는 방향을 먼저 고르고, 없으면 한 걸음이라도 갈 수 있는 방향
+  const clearAhead = (ang) => {
+    const px = t.x + Math.cos(ang) * look;
+    const py = t.y + Math.sin(ang) * look;
+    const pc = cellAt(grid, px, py);
+    if (!pc || pc.blocks) return false;
+    for (const o of sim.tanks) {
+      if (o === t || !o.alive) continue;
+      if (Math.hypot(o.x - px, o.y - py) < R2 + 0.1) return false;
+    }
+    return true;
+  };
+  let pick = -1;
+  for (let i = 0; i < tries.length; i++) {
+    const ang = baseAng + tries[i];
+    if (clearAhead(ang) && stepFree(t.x + Math.cos(ang) * step, t.y + Math.sin(ang) * step)) { pick = i; break; }
   }
+  if (pick < 0) {
+    for (let i = 0; i < tries.length; i++) {
+      const ang = baseAng + tries[i];
+      if (stepFree(t.x + Math.cos(ang) * step, t.y + Math.sin(ang) * step)) { pick = i; break; }
+    }
+  }
+  if (pick >= 0) {
+    const ang = baseAng + tries[pick];
+    nx = t.x + Math.cos(ang) * step;
+    ny = t.y + Math.sin(ang) * step;
+    moved = true;
+    if (pick > 0) t.avoidSide = tries[pick] > 0 ? 1 : -1;
+  }
+  if (!moved) {
+    t.stuckT += dt;
+    if (t.stuckT > rules.avoid.stuckSwapSec) { t.avoidSide = -side; t.stuckT = 0; }
+    return;
+  }
+  t.stuckT = 0;
   t.x = nx;
   t.y = ny;
   t.speedNow = step / dt;
@@ -215,8 +267,7 @@ function pickFireTarget(sim, t) {
     if (isVisible(sim, t.team, e) && dist(t, e) <= range && hasLOS(grid, t, e, rules)) return e;
     return null;
   }
-  const idle = !t.order.moveTo && !t.path.length;
-  if (rules.freeFireWhenIdle && idle) {
+  if (rules.autoFire && !t.order.holdFire) {
     const n = nearestVisible(sim, t);
     if (n && dist(t, n) <= range && hasLOS(grid, t, n, rules)) return n;
   }
@@ -281,7 +332,7 @@ function fire(sim, a, e) {
         e.hp = 0;
         e.alive = false;
         e.path = [];
-        e.order = { moveTo: null, reverse: false, attack: null };
+        e.order = { moveTo: null, reverse: false, attack: null, holdFire: false };
         ev.kill = true;
         if (e.team === 'player') sim.stats.lost++;
         else sim.stats.killed++;
