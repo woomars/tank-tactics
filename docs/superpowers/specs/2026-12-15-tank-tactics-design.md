@@ -165,6 +165,8 @@
 
 ## 7. 제약
 
+- 언어: 한국어/English/日本語 지원(시험판부터). 언어는 `?lang=` > localStorage `woomars.lang` > 브라우저 언어 순으로 정하고, 시작 화면(도움말) 오른쪽 위 국기 3개로 바꾼다. 글자는 `js/text.js` 사전(ko 원문, en, ja), 전차/미션 이름은 데이터 JSON 의 `{ko,en,ja}` 값. manifest 3개와 앱 이름 meta 도 언어를 따른다. 모든 키가 세 언어에 있고 en/ja 에 한글이 없는지 `tests/i18n.test.js` 가 검사한다.
+
 - 폰 전용, 정적 웹. 한/영/일(localStorage woomars.lang, ?lang=), 시작 화면 국기 3개, count.js, 문제 신고 메일 버튼, 매니페스트 3개, 허브 규칙은 E:\Private\woomars-hub\CLAUDE.md 를 따른다. 세로 게임이므로 ios.js 의 가로 필수 설정은 쓰지 않는다(허브 규칙 확인 필요).
 - 외부 도구 없이 node --test 로 로직 검증. 개발 중 폰/웹 시험이 필요하면 허브에 "개발 중"(회색) 카드로 올리고 GitHub 에 push/배포해도 된다(사용자 허락, 2026-12-15). 단 정식 공개 전환(회색 해제)은 사용자 허락 후에.
 

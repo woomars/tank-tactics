@@ -1,4 +1,5 @@
 import { dist, deg } from './util.js';
+import { t as tr } from './text.js';
 import { cellAt, nearestPassable } from './grid.js';
 import { findPath } from './path.js';
 
@@ -124,15 +125,15 @@ export function buildStrokePath(sim, t, pts, off) {
 }
 
 export function orderText(sim, t) {
-  if (!t.alive) return '파괴';
+  if (!t.alive) return tr('oDead');
   const o = t.order;
   const e = o.attack != null ? byId(sim, o.attack) : null;
-  if (e && o.moveTo) return (o.reverse ? '후진' : '이동') + ' + 공격';
-  if (o.moveTo && o.holdFire) return '이동(사격 안 함)';
-  if (o.moveTo) return (o.reverse ? '후진' : '이동') + ' + 자동';
-  if (e) return t.autoPath ? '접근 후 공격' : '공격';
-  if (o.moveTo) return o.reverse ? '후진' : '이동';
-  return '대기';
+  const mv = o.reverse ? tr('oReverse') : tr('oMove');
+  if (e && o.moveTo) return mv + ' + ' + tr('oAttack');
+  if (o.moveTo && o.holdFire) return tr('oHold');
+  if (o.moveTo) return mv + ' + ' + tr('oAuto');
+  if (e) return t.autoPath ? tr('oApproach') : tr('oAttack');
+  return tr('oIdle');
 }
 
 export function facingTo(a, b) {

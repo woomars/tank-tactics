@@ -2,7 +2,8 @@ import { loadData } from './data.js';
 import { createSim, step } from './sim.js';
 import { issue, orderText } from './orders.js';
 import { TANK_COLORS, makeTerrain, makeView, draw, consumeEvents, pickTank, toWorld, toScreen, scaleOf, clampCam } from './render.js';
-import { t } from './text.js';
+import { t, initLang, setLang, getLang, LANGS, LANG_LABEL, loc } from './text.js';
+import { LANG_FLAGS } from './flags.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('c');
@@ -11,7 +12,7 @@ const ctx = canvas.getContext('2d');
 function showError(e) {
   const o = $('overlay');
   o.hidden = false;
-  o.innerHTML = '<div class="box"><h2>불러오기 오류</h2><p style="white-space:pre-wrap"></p></div>';
+  o.innerHTML = '<div class="box"><h2>' + t('loadError') + '</h2><p style="white-space:pre-wrap"></p></div>';
   o.querySelector('p').textContent = String(e.message || e);
 }
 
@@ -64,12 +65,16 @@ function toast(msg) {
   toast.t = setTimeout(() => el.classList.remove('show'), 1600);
 }
 
+function langButtons() {
+  return '<div class="langs">' + LANGS.map((l) => '<button type="button" data-lang="' + l + '" aria-label="' + LANG_LABEL[l] + '" title="' + LANG_LABEL[l] + '" aria-pressed="' + (l === getLang()) + '">' + LANG_FLAGS[l] + '</button>').join('') + '</div>';
+}
 function showHelp() {
   const o = $('overlay');
   o.hidden = false;
-  o.innerHTML = '<div class="box"><h2>' + t('help') + ' — ' + sim.mission.name + '</h2><p>' + sim.mission.goalText + '</p><ul>' +
-    t('helpLines').map((l) => '<li>' + l + '</li>').join('') + '</ul><button id="oK">' + t('start') + '</button></div>';
+  o.innerHTML = '<div class="box">' + langButtons() + '<h2>' + t('help') + '</h2><p><b>' + loc(sim.mission.name) + '</b> — ' + loc(sim.mission.goalText) + '</p><ul>' +
+    [1, 2, 3, 4, 5, 6].map((i) => '<li>' + t('h' + i) + '</li>').join('') + '</ul><button class="go" id="oK">' + t('start') + '</button></div>';
   $('oK').onclick = () => { o.hidden = true; };
+  o.querySelectorAll('.langs button').forEach((b) => { b.onclick = () => { setLang(b.dataset.lang); applyLang(); showHelp(); }; });
 }
 
 function showResult() {
@@ -77,9 +82,27 @@ function showResult() {
   o.hidden = false;
   const st = sim.stats;
   const pct = st.shots ? Math.round((st.hits / st.shots) * 100) : 0;
-  o.innerHTML = '<div class="box"><h2>' + (sim.result === 'win' ? t('win') : t('lose')) + '</h2><p>걸린 시간 ' + sim.time.toFixed(0) +
-    '초<br>격파 ' + st.killed + ' · 잃은 전차 ' + st.lost + '<br>발사 ' + st.shots + ' · 유효 타격 ' + st.hits + ' (' + pct + '%)</p><button id="oR">' + t('retry') + '</button></div>';
+  o.innerHTML = '<div class="box"><h2>' + (sim.result === 'win' ? t('win') : t('lose')) + '</h2><p>' + t('resultTime', { s: sim.time.toFixed(0) }) +
+    '<br>' + t('resultKills', { k: st.killed, l: st.lost }) + '<br>' + t('resultShots', { n: st.shots, h: st.hits, p: pct }) + '</p><button class="go" id="oR">' + t('retry') + '</button></div>';
   $('oR').onclick = () => newGame();
+}
+
+/** 언어가 정해지거나 바뀔 때: 문서 언어·제목·앱 이름·설치용 manifest·고정 버튼 글자 */
+function applyLang() {
+  const l = getLang();
+  document.documentElement.lang = l;
+  document.title = t('appTitle');
+  for (const n of ['apple-mobile-web-app-title', 'application-name']) {
+    const el = document.querySelector('meta[name="' + n + '"]');
+    if (el) el.content = t('appName');
+  }
+  const mf = document.querySelector('link[rel="manifest"]');
+  if (mf) mf.href = l === 'ko' ? 'manifest.webmanifest' : 'manifest.' + l + '.webmanifest';
+  $('pFwd').textContent = t('fwd');
+  $('pRev').textContent = t('rev');
+  cardSig = '';
+  if (view) buildCards();
+  syncButtons();
 }
 
 function syncButtons() {
@@ -105,7 +128,7 @@ function buildCards() {
   cardSig = sig;
   $('cards').innerHTML = mine.map((x) => {
     const rl = x.reload > 0 ? 1 - x.reload / (60 / x.spec.gun.rateOfFire) : 1;
-    return '<div class="card' + (view.sel.has(x.id) ? ' sel' : '') + (x.alive ? '' : ' dead') + '" data-id="' + x.id + '"><span class="n" style="background:' + x.color.bg + ';color:' + x.color.fg + '">' + x.label + '</span><b>' + x.spec.name.ko.replace(/ \(.*\)/, '') +
+    return '<div class="card' + (view.sel.has(x.id) ? ' sel' : '') + (x.alive ? '' : ' dead') + '" data-id="' + x.id + '"><span class="n" style="background:' + x.color.bg + ';color:' + x.color.fg + '">' + x.label + '</span><b>' + loc(x.spec.name).replace(/\s*\(.*\)/, '') +
       '</b><div class="bar"><i style="width:' + Math.round((x.hp / x.spec.hp) * 100) + '%"></i></div><div class="bar rl"><i style="width:' + Math.round(rl * 100) + '%"></i></div><div class="o">' + orderText(sim, x) + '</div></div>';
   }).join('');
 }
@@ -330,5 +353,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+initLang();
+applyLang();
 loadData().then((d) => { data = d; newGame(); requestAnimationFrame(frame); }).catch(showError);
 window.__tt = { get sim() { return sim; }, get view() { return view; } };

@@ -1,6 +1,7 @@
 import { cellAt } from './grid.js';
 import { hasLOS, sightRange } from './los.js';
 import { dist } from './util.js';
+import { t } from './text.js';
 
 export const BASE = 20; // zoom 1 일 때 한 칸의 화면 픽셀(CSS px)
 const NATION = { us: '#5f7040', uk: '#7a7348', de: '#6d6f72', su: '#566a4c' };
@@ -188,9 +189,9 @@ export function consumeEvents(v) {
       if (ev.kill) v.effects.push({ kind: 'boom', x: ev.x2, y: ev.y2, age: 0, dur: 0.8 });
     } else if (ev.result === 'bounce') {
       v.effects.push({ kind: 'spark', x: ev.x2, y: ev.y2, age: 0, dur: 0.2 });
-      v.floaters.push({ x: ev.x2, y: ev.y2, text: '튕김', color: '#d8dde6', age: 0, dur: 1.2 });
+      v.floaters.push({ x: ev.x2, y: ev.y2, text: t('bounce'), color: '#d8dde6', age: 0, dur: 1.2 });
     } else {
-      v.floaters.push({ x: ev.x2 + 0.3, y: ev.y2, text: '빗나감', color: '#c8d0dc', age: 0, dur: 1 });
+      v.floaters.push({ x: ev.x2 + 0.3, y: ev.y2, text: t('miss'), color: '#c8d0dc', age: 0, dur: 1 });
     }
   }
   sim.events.length = 0;

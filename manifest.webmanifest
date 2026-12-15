@@ -1,0 +1,12 @@
+{
+  "name": "전차 작전",
+  "short_name": "전차 작전",
+  "description": "전차 부대를 이끄는 실시간 전술 퍼즐 (개발 중)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121a22",
+  "theme_color": "#121a22",
+  "lang": "ko"
+}

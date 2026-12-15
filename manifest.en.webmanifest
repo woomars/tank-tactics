@@ -1,0 +1,12 @@
+{
+  "name": "Tank Tactics",
+  "short_name": "Tank Tactics",
+  "description": "A real-time tank tactics puzzle (in development)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121a22",
+  "theme_color": "#121a22",
+  "lang": "en"
+}

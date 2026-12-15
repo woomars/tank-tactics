@@ -1,6 +1,6 @@
 :root{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:#121a22;color:#eaf0f6;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#121a22;color:#eaf0f6;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans JP",sans-serif;overflow:hidden;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #top{position:fixed;left:0;right:0;top:var(--safe-t);display:flex;gap:6px;padding:8px;background:linear-gradient(#121a22ee,#121a2200)}
 #top button{flex:1;max-width:48%;min-width:0;height:40px;border:1px solid #3a4a5a;border-radius:10px;background:#1f2c39;color:#eaf0f6;font-size:14px;font-weight:600;padding:0 4px}
@@ -24,10 +24,14 @@ html,body{margin:0;height:100%;background:#121a22;color:#eaf0f6;font-family:syst
 #pop[hidden]{display:none}
 #pop button{height:44px;min-width:92px;border:0;border-radius:9px;background:#2d4a66;color:#fff;font-size:14px;font-weight:700}
 #pop #pRev{background:#6c4aa8}
+.langs{display:flex;justify-content:flex-end;gap:4px;margin:-6px -4px 4px 0}
+.langs button{width:36px;height:32px;padding:0;border:0;background:transparent;opacity:.5;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.langs button[aria-pressed="true"]{opacity:1}
+.langs svg{width:22px;height:15px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
 #overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:24px;z-index:5}
 #overlay[hidden]{display:none}
 #overlay .box{background:#1b2733;border:1px solid #4a5f74;border-radius:14px;padding:20px 18px;max-width:360px;width:100%}
 #overlay h2{margin:0 0 10px;font-size:22px}
 #overlay p,#overlay li{font-size:14px;line-height:1.5;color:#d6dfe8}
 #overlay ul{padding-left:18px;margin:8px 0 14px}
-#overlay button{width:100%;height:46px;border:0;border-radius:10px;background:#2f7a43;color:#fff;font-size:16px;font-weight:700}
+#overlay .go{width:100%;height:46px;border:0;border-radius:10px;background:#2f7a43;color:#fff;font-size:16px;font-weight:700}

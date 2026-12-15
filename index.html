@@ -7,18 +7,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>전차 작전 (개발 중)</title>
+<meta name="application-name" content="전차 작전">
+<meta name="apple-mobile-web-app-title" content="전차 작전">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 <script src="https://woomars.github.io/count.js" defer></script>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="top">
-  <button id="bRun" class="primary">▶ 재생</button>
+  <button id="bRun" class="primary">▶</button>
   <button id="bSpeed">x1</button>
 </div>
 <div id="hint"></div>
 <div id="toast"></div>
-<div id="pop" hidden><button id="pFwd">회전 이동</button><button id="pRev">후진</button></div>
+<div id="pop" hidden><button id="pFwd"></button><button id="pRev"></button></div>
 <div id="cards"></div>
 <div id="overlay" hidden></div>
 <script type="module" src="js/main.js"></script>

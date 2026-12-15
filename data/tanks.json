@@ -13,7 +13,9 @@
       "id": "m5a1",
       "nation": "us",
       "name": {
-        "ko": "M5A1 스튜어트"
+        "ko": "M5A1 스튜어트",
+        "en": "M5A1 Stuart",
+        "ja": "M5A1スチュアート"
       },
       "class": "light",
       "hp": 60,
@@ -42,7 +44,9 @@
       "id": "m4a3",
       "nation": "us",
       "name": {
-        "ko": "M4A3 셔먼 (75mm)"
+        "ko": "M4A3 셔먼 (75mm)",
+        "en": "M4A3 Sherman (75mm)",
+        "ja": "M4A3シャーマン(75mm)"
       },
       "class": "medium",
       "hp": 100,
@@ -71,7 +75,9 @@
       "id": "m26",
       "nation": "us",
       "name": {
-        "ko": "M26 퍼싱"
+        "ko": "M26 퍼싱",
+        "en": "M26 Pershing",
+        "ja": "M26パーシング"
       },
       "class": "heavy",
       "hp": 130,
@@ -100,7 +106,9 @@
       "id": "m18",
       "nation": "us",
       "name": {
-        "ko": "M18 헬캣"
+        "ko": "M18 헬캣",
+        "en": "M18 Hellcat",
+        "ja": "M18ヘルキャット"
       },
       "class": "tank_destroyer",
       "hp": 70,
@@ -129,7 +137,9 @@
       "id": "cromwell",
       "nation": "uk",
       "name": {
-        "ko": "크롬웰"
+        "ko": "크롬웰",
+        "en": "Cromwell",
+        "ja": "クロムウェル"
       },
       "class": "medium",
       "hp": 90,
@@ -158,7 +168,9 @@
       "id": "comet",
       "nation": "uk",
       "name": {
-        "ko": "코멧"
+        "ko": "코멧",
+        "en": "Comet",
+        "ja": "コメット"
       },
       "class": "medium",
       "hp": 105,
@@ -187,7 +199,9 @@
       "id": "firefly",
       "nation": "uk",
       "name": {
-        "ko": "셔먼 파이어플라이"
+        "ko": "셔먼 파이어플라이",
+        "en": "Sherman Firefly",
+        "ja": "シャーマン・ファイアフライ"
       },
       "class": "tank_destroyer",
       "hp": 95,
@@ -216,7 +230,9 @@
       "id": "churchill7",
       "nation": "uk",
       "name": {
-        "ko": "처칠 VII"
+        "ko": "처칠 VII",
+        "en": "Churchill VII",
+        "ja": "チャーチルVII"
       },
       "class": "heavy",
       "hp": 140,
@@ -245,7 +261,9 @@
       "id": "pz4h",
       "nation": "de",
       "name": {
-        "ko": "Pz IV H"
+        "ko": "Pz IV H",
+        "en": "Pz IV H",
+        "ja": "IV号戦車H型"
       },
       "class": "medium",
       "hp": 100,
@@ -274,7 +292,9 @@
       "id": "panther",
       "nation": "de",
       "name": {
-        "ko": "판터 G"
+        "ko": "판터 G",
+        "en": "Panther G",
+        "ja": "パンターG型"
       },
       "class": "medium",
       "hp": 130,
@@ -303,7 +323,9 @@
       "id": "tiger1",
       "nation": "de",
       "name": {
-        "ko": "티거 I"
+        "ko": "티거 I",
+        "en": "Tiger I",
+        "ja": "ティーガーI"
       },
       "class": "heavy",
       "hp": 160,
@@ -332,7 +354,9 @@
       "id": "stug3g",
       "nation": "de",
       "name": {
-        "ko": "StuG III G"
+        "ko": "StuG III G",
+        "en": "StuG III G",
+        "ja": "III号突撃砲G型"
       },
       "class": "tank_destroyer",
       "hp": 85,
@@ -361,7 +385,9 @@
       "id": "t3476",
       "nation": "su",
       "name": {
-        "ko": "T-34/76"
+        "ko": "T-34/76",
+        "en": "T-34/76",
+        "ja": "T-34/76"
       },
       "class": "medium",
       "hp": 90,
@@ -390,7 +416,9 @@
       "id": "t3485",
       "nation": "su",
       "name": {
-        "ko": "T-34/85"
+        "ko": "T-34/85",
+        "en": "T-34/85",
+        "ja": "T-34/85"
       },
       "class": "medium",
       "hp": 105,
@@ -419,7 +447,9 @@
       "id": "is2",
       "nation": "su",
       "name": {
-        "ko": "IS-2"
+        "ko": "IS-2",
+        "en": "IS-2",
+        "ja": "IS-2"
       },
       "class": "heavy",
       "hp": 150,
@@ -448,7 +478,9 @@
       "id": "su100",
       "nation": "su",
       "name": {
-        "ko": "SU-100"
+        "ko": "SU-100",
+        "en": "SU-100",
+        "ja": "SU-100"
       },
       "class": "tank_destroyer",
       "hp": 90,

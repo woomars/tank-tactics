@@ -13,7 +13,7 @@ export function validate(data) {
     need(typeof t.id === 'string', w + 'id 없음', errs);
     need(!ids.has(t.id), w + 'id 중복', errs);
     ids.add(t.id);
-    need(t.name && typeof t.name.ko === 'string', w + 'name.ko 없음', errs);
+    for (const l of ['ko', 'en', 'ja']) need(t.name && typeof t.name[l] === 'string' && t.name[l], w + 'name.' + l + ' 없음', errs);
     need(num(t.hp), w + 'hp', errs);
     for (const k of ['front', 'side', 'rear']) need(t.armor && num(t.armor[k]), w + 'armor.' + k, errs);
     for (const k of ['penetration', 'damage', 'range', 'rateOfFire']) need(t.gun && num(t.gun[k]), w + 'gun.' + k, errs);
@@ -23,6 +23,10 @@ export function validate(data) {
   need(rules && num(rules.dt) && rules.sight && rules.hit && rules.ai && rules.terrain && rules.face, 'rules.json: 필수 항목 누락', errs);
   for (const m of (missions && missions.missions) || []) {
     const w = 'missions.json ' + m.id + ': ';
+    for (const l of ['ko', 'en', 'ja']) {
+      need(m.name && m.name[l], w + 'name.' + l, errs);
+      need(m.goalText && m.goalText[l], w + 'goalText.' + l, errs);
+    }
     need(Array.isArray(m.map) && m.map.length > 0, w + 'map', errs);
     need(num(m.seed), w + 'seed', errs);
     need(Array.isArray(m.units) && m.units.length > 0, w + 'units', errs);

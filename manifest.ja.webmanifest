@@ -1,0 +1,12 @@
+{
+  "name": "戦車作戦",
+  "short_name": "戦車作戦",
+  "description": "戦車部隊を率いるリアルタイム戦術パズル（開発中）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121a22",
+  "theme_color": "#121a22",
+  "lang": "ja"
+}
