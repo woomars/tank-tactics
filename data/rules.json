@@ -1,0 +1,77 @@
+{
+  "dt": 0.05,
+  "eyeHeight": 0.8,
+  "sight": {
+    "base": 14,
+    "perLevel": 2,
+    "forestRevealDist": 5
+  },
+  "revealAfterShot": 2.5,
+  "freeFireWhenIdle": true,
+  "aimToleranceDeg": 3,
+  "turnInPlaceDeg": 35,
+  "climbCost": 1.5,
+  "uphillSpeedMult": 0.8,
+  "tankRadius": 0.45,
+  "face": {
+    "frontDeg": 50,
+    "rearDeg": 130
+  },
+  "hit": {
+    "nearChance": 0.95,
+    "farChance": 0.45,
+    "movingMult": 0.6,
+    "coverForest": 0.65,
+    "coverBlocker": 0.75,
+    "perLevelHigh": 1.1,
+    "perLevelLow": 0.9,
+    "minHeightMult": 0.7,
+    "maxHeightMult": 1.3,
+    "minChance": 0.03,
+    "maxChance": 0.98
+  },
+  "damageVariance": 0.1,
+  "ai": {
+    "interval": 0.5,
+    "leash": 5,
+    "retreatHpFrac": 0.3,
+    "arriveDist": 0.6
+  },
+  "terrain": {
+    ".": {
+      "name": "open",
+      "speed": 1,
+      "cost": 1,
+      "blocks": false,
+      "blockHeight": 0
+    },
+    "=": {
+      "name": "road",
+      "speed": 1.25,
+      "cost": 0.7,
+      "blocks": false,
+      "blockHeight": 0
+    },
+    "f": {
+      "name": "forest",
+      "speed": 0.6,
+      "cost": 2.2,
+      "blocks": false,
+      "blockHeight": 1.2
+    },
+    "B": {
+      "name": "building",
+      "speed": 1,
+      "cost": 1,
+      "blocks": true,
+      "blockHeight": 3
+    },
+    "R": {
+      "name": "rock",
+      "speed": 1,
+      "cost": 1,
+      "blocks": true,
+      "blockHeight": 0.7
+    }
+  }
+}

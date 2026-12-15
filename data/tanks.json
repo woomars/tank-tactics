@@ -1,0 +1,477 @@
+{
+  "_comment": "전차 수치. 이 파일만 고치면 게임에 바로 반영(새로고침). 단위: 1타일=20m, 속도 타일/초, 회전 도/초, 장갑·관통 mm, 연사 발/분, arc=포신 회전 가능 총 각도(360=전방위).",
+  "version": 1,
+  "units": {
+    "tileMeters": 20
+  },
+  "damageRule": {
+    "noDamageBelowArmorRatio": 0.5,
+    "rangePenetrationLossAtMax": 0.3
+  },
+  "tanks": [
+    {
+      "id": "m5a1",
+      "nation": "us",
+      "name": {
+        "ko": "M5A1 스튜어트"
+      },
+      "class": "light",
+      "hp": 60,
+      "armor": {
+        "front": 50,
+        "side": 30,
+        "rear": 25
+      },
+      "gun": {
+        "penetration": 45,
+        "damage": 20,
+        "range": 8,
+        "rateOfFire": 14
+      },
+      "turret": {
+        "turnSpeed": 45,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.75,
+        "reverseSpeed": 0.3,
+        "hullTurnSpeed": 80
+      }
+    },
+    {
+      "id": "m4a3",
+      "nation": "us",
+      "name": {
+        "ko": "M4A3 셔먼 (75mm)"
+      },
+      "class": "medium",
+      "hp": 100,
+      "armor": {
+        "front": 80,
+        "side": 50,
+        "rear": 40
+      },
+      "gun": {
+        "penetration": 85,
+        "damage": 35,
+        "range": 11,
+        "rateOfFire": 8
+      },
+      "turret": {
+        "turnSpeed": 28,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.55,
+        "reverseSpeed": 0.22,
+        "hullTurnSpeed": 55
+      }
+    },
+    {
+      "id": "m26",
+      "nation": "us",
+      "name": {
+        "ko": "M26 퍼싱"
+      },
+      "class": "heavy",
+      "hp": 130,
+      "armor": {
+        "front": 100,
+        "side": 76,
+        "rear": 50
+      },
+      "gun": {
+        "penetration": 155,
+        "damage": 55,
+        "range": 13,
+        "rateOfFire": 6
+      },
+      "turret": {
+        "turnSpeed": 24,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.5,
+        "reverseSpeed": 0.2,
+        "hullTurnSpeed": 45
+      }
+    },
+    {
+      "id": "m18",
+      "nation": "us",
+      "name": {
+        "ko": "M18 헬캣"
+      },
+      "class": "tank_destroyer",
+      "hp": 70,
+      "armor": {
+        "front": 30,
+        "side": 20,
+        "rear": 15
+      },
+      "gun": {
+        "penetration": 140,
+        "damage": 45,
+        "range": 13,
+        "rateOfFire": 8
+      },
+      "turret": {
+        "turnSpeed": 40,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.9,
+        "reverseSpeed": 0.3,
+        "hullTurnSpeed": 75
+      }
+    },
+    {
+      "id": "cromwell",
+      "nation": "uk",
+      "name": {
+        "ko": "크롬웰"
+      },
+      "class": "medium",
+      "hp": 90,
+      "armor": {
+        "front": 76,
+        "side": 50,
+        "rear": 40
+      },
+      "gun": {
+        "penetration": 85,
+        "damage": 35,
+        "range": 11,
+        "rateOfFire": 9
+      },
+      "turret": {
+        "turnSpeed": 30,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.7,
+        "reverseSpeed": 0.22,
+        "hullTurnSpeed": 65
+      }
+    },
+    {
+      "id": "comet",
+      "nation": "uk",
+      "name": {
+        "ko": "코멧"
+      },
+      "class": "medium",
+      "hp": 105,
+      "armor": {
+        "front": 100,
+        "side": 65,
+        "rear": 32
+      },
+      "gun": {
+        "penetration": 150,
+        "damage": 45,
+        "range": 13,
+        "rateOfFire": 7
+      },
+      "turret": {
+        "turnSpeed": 28,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.65,
+        "reverseSpeed": 0.22,
+        "hullTurnSpeed": 60
+      }
+    },
+    {
+      "id": "firefly",
+      "nation": "uk",
+      "name": {
+        "ko": "셔먼 파이어플라이"
+      },
+      "class": "tank_destroyer",
+      "hp": 95,
+      "armor": {
+        "front": 80,
+        "side": 50,
+        "rear": 40
+      },
+      "gun": {
+        "penetration": 175,
+        "damage": 50,
+        "range": 14,
+        "rateOfFire": 5
+      },
+      "turret": {
+        "turnSpeed": 26,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.5,
+        "reverseSpeed": 0.2,
+        "hullTurnSpeed": 55
+      }
+    },
+    {
+      "id": "churchill7",
+      "nation": "uk",
+      "name": {
+        "ko": "처칠 VII"
+      },
+      "class": "heavy",
+      "hp": 140,
+      "armor": {
+        "front": 152,
+        "side": 95,
+        "rear": 50
+      },
+      "gun": {
+        "penetration": 85,
+        "damage": 35,
+        "range": 11,
+        "rateOfFire": 8
+      },
+      "turret": {
+        "turnSpeed": 22,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.3,
+        "reverseSpeed": 0.15,
+        "hullTurnSpeed": 35
+      }
+    },
+    {
+      "id": "pz4h",
+      "nation": "de",
+      "name": {
+        "ko": "Pz IV H"
+      },
+      "class": "medium",
+      "hp": 100,
+      "armor": {
+        "front": 80,
+        "side": 30,
+        "rear": 20
+      },
+      "gun": {
+        "penetration": 100,
+        "damage": 38,
+        "range": 12,
+        "rateOfFire": 8
+      },
+      "turret": {
+        "turnSpeed": 20,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.5,
+        "reverseSpeed": 0.2,
+        "hullTurnSpeed": 50
+      }
+    },
+    {
+      "id": "panther",
+      "nation": "de",
+      "name": {
+        "ko": "판터 G"
+      },
+      "class": "medium",
+      "hp": 130,
+      "armor": {
+        "front": 120,
+        "side": 50,
+        "rear": 40
+      },
+      "gun": {
+        "penetration": 170,
+        "damage": 50,
+        "range": 15,
+        "rateOfFire": 7
+      },
+      "turret": {
+        "turnSpeed": 18,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.55,
+        "reverseSpeed": 0.2,
+        "hullTurnSpeed": 45
+      }
+    },
+    {
+      "id": "tiger1",
+      "nation": "de",
+      "name": {
+        "ko": "티거 I"
+      },
+      "class": "heavy",
+      "hp": 160,
+      "armor": {
+        "front": 110,
+        "side": 80,
+        "rear": 80
+      },
+      "gun": {
+        "penetration": 150,
+        "damage": 55,
+        "range": 14,
+        "rateOfFire": 6
+      },
+      "turret": {
+        "turnSpeed": 16,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.4,
+        "reverseSpeed": 0.15,
+        "hullTurnSpeed": 35
+      }
+    },
+    {
+      "id": "stug3g",
+      "nation": "de",
+      "name": {
+        "ko": "StuG III G"
+      },
+      "class": "tank_destroyer",
+      "hp": 85,
+      "armor": {
+        "front": 80,
+        "side": 40,
+        "rear": 30
+      },
+      "gun": {
+        "penetration": 100,
+        "damage": 38,
+        "range": 12,
+        "rateOfFire": 8
+      },
+      "turret": {
+        "turnSpeed": 15,
+        "arc": 24
+      },
+      "move": {
+        "speed": 0.5,
+        "reverseSpeed": 0.2,
+        "hullTurnSpeed": 50
+      }
+    },
+    {
+      "id": "t3476",
+      "nation": "su",
+      "name": {
+        "ko": "T-34/76"
+      },
+      "class": "medium",
+      "hp": 90,
+      "armor": {
+        "front": 70,
+        "side": 45,
+        "rear": 40
+      },
+      "gun": {
+        "penetration": 75,
+        "damage": 35,
+        "range": 11,
+        "rateOfFire": 9
+      },
+      "turret": {
+        "turnSpeed": 20,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.7,
+        "reverseSpeed": 0.2,
+        "hullTurnSpeed": 60
+      }
+    },
+    {
+      "id": "t3485",
+      "nation": "su",
+      "name": {
+        "ko": "T-34/85"
+      },
+      "class": "medium",
+      "hp": 105,
+      "armor": {
+        "front": 75,
+        "side": 50,
+        "rear": 45
+      },
+      "gun": {
+        "penetration": 125,
+        "damage": 42,
+        "range": 12,
+        "rateOfFire": 8
+      },
+      "turret": {
+        "turnSpeed": 22,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.65,
+        "reverseSpeed": 0.2,
+        "hullTurnSpeed": 60
+      }
+    },
+    {
+      "id": "is2",
+      "nation": "su",
+      "name": {
+        "ko": "IS-2"
+      },
+      "class": "heavy",
+      "hp": 150,
+      "armor": {
+        "front": 120,
+        "side": 90,
+        "rear": 60
+      },
+      "gun": {
+        "penetration": 175,
+        "damage": 80,
+        "range": 13,
+        "rateOfFire": 2.5
+      },
+      "turret": {
+        "turnSpeed": 16,
+        "arc": 360
+      },
+      "move": {
+        "speed": 0.35,
+        "reverseSpeed": 0.12,
+        "hullTurnSpeed": 35
+      }
+    },
+    {
+      "id": "su100",
+      "nation": "su",
+      "name": {
+        "ko": "SU-100"
+      },
+      "class": "tank_destroyer",
+      "hp": 90,
+      "armor": {
+        "front": 75,
+        "side": 45,
+        "rear": 40
+      },
+      "gun": {
+        "penetration": 190,
+        "damage": 55,
+        "range": 14,
+        "rateOfFire": 6
+      },
+      "turret": {
+        "turnSpeed": 10,
+        "arc": 16
+      },
+      "move": {
+        "speed": 0.6,
+        "reverseSpeed": 0.2,
+        "hullTurnSpeed": 55
+      }
+    }
+  ]
+}
