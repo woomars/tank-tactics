@@ -43,7 +43,7 @@ function newGame() {
   syncButtons();
   cardSig = '';
   buildCards();
-  showHelp();
+  if (!/[?&]lang=/.test(location.search)) showHelp(); // 허브 스크린샷 도구는 ?lang= 로 열어 첫 화면을 찍는다
 }
 
 function resize() {
