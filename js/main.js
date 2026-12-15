@@ -176,8 +176,22 @@ function commitMove(cmd, reverse) {
   if (!issue(sim, ids, { type: 'move', ...cmd, reverse, holdFire })) toast(t('cantGo'));
   buildCards();
 }
+/** 선택한 전차 중 하나라도 첫 이동 방향이 차체 뒤쪽(100도 넘게 돌아야 함)이면 후진 후보 */
+function backwardMove(cmd) {
+  for (const id of view.sel) {
+    const tk = sim.tanks.find((q) => q.id === id);
+    if (!tk || !tk.alive) continue;
+    let tgt = cmd.points ? cmd.points[0] : { x: cmd.x, y: cmd.y };
+    if (cmd.points && Math.hypot(tgt.x - tk.x, tgt.y - tk.y) < 1.5) tgt = cmd.points[1];
+    const ang = Math.atan2(tgt.y - tk.y, tgt.x - tk.x);
+    let d = Math.abs(ang - tk.hull) % (Math.PI * 2);
+    if (d > Math.PI) d = Math.PI * 2 - d;
+    if (d > (100 * Math.PI) / 180) return true;
+  }
+  return false;
+}
 function askMove(cmd, sx, sy) {
-  if (!visibleEnemyCount()) return commitMove(cmd, false);
+  if (!visibleEnemyCount() || !backwardMove(cmd)) return commitMove(cmd, false);
   pending = cmd;
   const pop = $('pop');
   pop.hidden = false;
