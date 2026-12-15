@@ -1,4 +1,4 @@
-# 전차 작전 (가칭, 개발 중)
+# 탱크 (Tank / タンク, 개발 중)
 
 폰 세로 화면용 전차 전술 퍼즐. 설계: docs/superpowers/specs/2026-12-15-tank-tactics-design.md
 

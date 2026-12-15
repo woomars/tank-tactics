@@ -1,6 +1,6 @@
 {
-  "name": "Tank Tactics",
-  "short_name": "Tank Tactics",
+  "name": "Tank",
+  "short_name": "Tank",
   "description": "A real-time tank tactics puzzle (in development)",
   "start_url": "./",
   "scope": "./",

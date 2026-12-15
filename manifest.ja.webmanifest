@@ -1,6 +1,6 @@
 {
-  "name": "戦車作戦",
-  "short_name": "戦車作戦",
+  "name": "タンク",
+  "short_name": "タンク",
   "description": "戦車部隊を率いるリアルタイム戦術パズル（開発中）",
   "start_url": "./",
   "scope": "./",
