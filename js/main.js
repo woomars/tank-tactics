@@ -1,7 +1,7 @@
 import { loadData } from './data.js';
 import { createSim, step } from './sim.js';
 import { issue, orderText } from './orders.js';
-import { makeTerrain, makeView, draw, consumeEvents, pickTank, toWorld, toScreen, scaleOf, clampCam } from './render.js';
+import { TANK_COLORS, makeTerrain, makeView, draw, consumeEvents, pickTank, toWorld, toScreen, scaleOf, clampCam } from './render.js';
 import { t } from './text.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,7 +30,9 @@ function newGame() {
   sim = createSim(data, mission);
   let pi = 1;
   let ei = 0;
-  for (const tk of sim.tanks) tk.label = tk.team === 'player' ? String(pi++) : String.fromCharCode(65 + ei++);
+  for (const tk of sim.tanks) {
+    if (tk.team === 'player') { tk.color = TANK_COLORS[(pi - 1) % TANK_COLORS.length]; tk.label = String(pi++); } else tk.label = String.fromCharCode(65 + ei++);
+  }
   view = makeView(sim, makeTerrain(sim.grid));
   resize();
   running = false;
@@ -103,7 +105,7 @@ function buildCards() {
   cardSig = sig;
   $('cards').innerHTML = mine.map((x) => {
     const rl = x.reload > 0 ? 1 - x.reload / (60 / x.spec.gun.rateOfFire) : 1;
-    return '<div class="card' + (view.sel.has(x.id) ? ' sel' : '') + (x.alive ? '' : ' dead') + '" data-id="' + x.id + '"><span class="n">' + x.label + '</span><b>' + x.spec.name.ko.replace(/ \(.*\)/, '') +
+    return '<div class="card' + (view.sel.has(x.id) ? ' sel' : '') + (x.alive ? '' : ' dead') + '" data-id="' + x.id + '"><span class="n" style="background:' + x.color.bg + ';color:' + x.color.fg + '">' + x.label + '</span><b>' + x.spec.name.ko.replace(/ \(.*\)/, '') +
       '</b><div class="bar"><i style="width:' + Math.round((x.hp / x.spec.hp) * 100) + '%"></i></div><div class="bar rl"><i style="width:' + Math.round(rl * 100) + '%"></i></div><div class="o">' + orderText(sim, x) + '</div></div>';
   }).join('');
 }
@@ -113,6 +115,7 @@ const cardIdAt = (x, y) => {
   const c = el && el.closest && el.closest('.card');
   return c ? c.dataset.id : null;
 };
+let lastTap = { id: null, t: 0 };
 let cardDrag = null;
 $('cards').addEventListener('pointerdown', (e) => {
   const id = cardIdAt(e.clientX, e.clientY);
@@ -268,28 +271,13 @@ canvas.addEventListener('pointerup', endPtr);
 canvas.addEventListener('pointercancel', endPtr);
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); view.cam.zoom *= e.deltaY < 0 ? 1.1 : 0.9; clampCam(view); }, { passive: false });
 
-let lastTap = { id: null, t: 0 };
 function onTap(sx, sy) {
   if (ended) return;
   if (running) { setRunning(false); return; }
-  const hit = pickTank(view, sx, sy);
-  if (hit && hit.team === 'player') {
-    if (lastTap.id === hit.id && performance.now() - lastTap.t < 400) { // 더블 탭 = 그 전차의 명령 취소
-      issue(sim, [hit.id], { type: 'stop' });
-      view.sel = new Set([hit.id]);
-      lastTap = { id: null, t: 0 };
-      toast(t('stopped'));
-    } else {
-      lastTap = { id: hit.id, t: performance.now() };
-      if (view.sel.size === 1 && view.sel.has(hit.id)) view.sel.clear();
-      else view.sel = new Set([hit.id]);
-    }
-    buildCards();
-    return;
-  }
+  const hit = pickTank(view, sx, sy, true); // 지도에서는 적만 고른다(아군 선택은 하단 카드)
   if (!view.sel.size) return toast(t('pickFirst'));
   const ids = [...view.sel];
-  if (hit && hit.team === 'enemy') {
+  if (hit) {
     if (!sim.visible.player.has(hit.id) && !sim.known.player[hit.id]) return toast(t('unknownEnemy'));
     issue(sim, ids, { type: 'attack', target: hit.id }); // 공격 목표를 이 적으로 바꾼다
     buildCards();

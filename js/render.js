@@ -4,6 +4,14 @@ import { dist } from './util.js';
 
 export const BASE = 20; // zoom 1 일 때 한 칸의 화면 픽셀(CSS px)
 const NATION = { us: '#5f7040', uk: '#7a7348', de: '#6d6f72', su: '#566a4c' };
+/** 아군 전차별 표시색(번호표, 고리, 이동선, 카드가 같은 색). 글자색은 바탕에 맞춰 */
+export const TANK_COLORS = [
+  { bg: '#2f8cff', fg: '#fff' },
+  { bg: '#ffb020', fg: '#1a1a1a' },
+  { bg: '#d94cff', fg: '#fff' },
+  { bg: '#19d3c5', fg: '#10302d' },
+  { bg: '#ff7ab8', fg: '#3a0d22' },
+];
 const LEVEL_COLORS = ['#8fa65f', '#a0b06a', '#b3b878', '#c6c088'];
 
 function hash(x, y, k = 0) {
@@ -212,7 +220,7 @@ function drawTank(c, t, s, p, opts) {
     return;
   }
   // 소속 고리
-  c.strokeStyle = t.team === 'player' ? 'rgba(80,170,255,0.9)' : 'rgba(255,90,70,0.9)';
+  c.strokeStyle = t.team === 'player' ? (t.color ? t.color.bg : '#4aa8ff') : 'rgba(255,90,70,0.9)';
   c.lineWidth = 2;
   c.beginPath(); c.arc(0, 0, L * 0.72, 0, 7); c.stroke();
   c.rotate(t.hull);
@@ -270,11 +278,15 @@ export function draw(v, ctx, realDt) {
     const p = sc(t.x, t.y);
     if (t.path.length) {
       const pts = [p, ...t.path.map((w) => sc(w.x, w.y))];
-      ctx.strokeStyle = t.autoPath ? 'rgba(255,190,80,0.8)' : t.order.reverse ? 'rgba(200,140,255,0.9)' : t.order.holdFire ? 'rgba(170,182,196,0.9)' : 'rgba(110,200,255,0.9)';
-      ctx.lineWidth = v.sel.has(t.id) ? 3 : 2;
-      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = t.color ? t.color.bg : '#6ec8ff';
+      ctx.globalAlpha = t.autoPath ? 0.6 : 0.95;
+      ctx.lineWidth = v.sel.has(t.id) ? 3.5 : 2.5;
+      ctx.setLineDash(t.order.reverse && !t.autoPath ? [2, 7] : t.autoPath ? [14, 6] : [8, 6]);
+      if (t.order.reverse && !t.autoPath) ctx.lineCap = 'round';
       dashLine(ctx, pts);
       ctx.setLineDash([]);
+      ctx.lineCap = 'butt';
+      ctx.globalAlpha = 1;
       if (t.order.moveTo) {
         const d = sc(t.order.moveTo.x, t.order.moveTo.y);
         ctx.fillStyle = ctx.strokeStyle;
@@ -349,9 +361,10 @@ export function draw(v, ctx, realDt) {
     // 이름표
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = t.team === 'player' ? 'rgba(40,120,200,0.95)' : 'rgba(200,60,50,0.95)';
-    ctx.beginPath(); ctx.arc(p.x, p.y - s * 0.78, 8, 0, 7); ctx.fill();
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = t.team === 'player' ? (t.color ? t.color.bg : '#2878c8') : 'rgba(200,60,50,0.95)';
+    ctx.beginPath(); ctx.arc(p.x, p.y - s * 0.78, 9, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = t.team === 'player' && t.color ? t.color.fg : '#fff';
     ctx.fillText(t.label, p.x, p.y - s * 0.78 + 4);
     if (v.sel.has(t.id)) {
       ctx.strokeStyle = '#fff';
@@ -407,7 +420,7 @@ export function draw(v, ctx, realDt) {
 }
 
 /** 화면 좌표 근처의 전차 찾기. 보이는 적 > 아군 > 모르는 곳의 적(마지막 위치) */
-export function pickTank(v, sx, sy) {
+export function pickTank(v, sx, sy, enemiesOnly = false) {
   const { sim } = v;
   const w = toWorld(v, sx, sy);
   const rad = Math.max(0.75, 20 / scaleOf(v));
@@ -415,6 +428,7 @@ export function pickTank(v, sx, sy) {
   let bd = 1e9;
   for (const t of sim.tanks) {
     if (!t.alive) continue;
+    if (enemiesOnly && t.team !== 'enemy') continue;
     let pos = t;
     if (t.team === 'enemy' && !sim.visible.player.has(t.id)) {
       pos = sim.known.player[t.id];
